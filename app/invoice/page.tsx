@@ -784,18 +784,145 @@ export default function Home() {
         className={`transaction-summary ${
           includeSummary ? "show-summary" : "hide-summary"
         }`}>
+        {/* Header */}
         <h3>Transaction Summary</h3>
 
-        <p>
-          <strong>No:</strong> {invoiceNo}
-        </p>
-        <p>
-          <strong>Date:</strong> {invoiceDate}
-        </p>
-        <p>
-          <strong>Total:</strong>
-        </p>
-        <h2>₹{grandTotal.toFixed(2)}</h2>
+        {/* Invoice Information */}
+        <div className="summary-section">
+          <p>
+            <strong>Invoice No:</strong> {invoiceNo || "—"}
+          </p>
+
+          <p>
+            <strong>Date:</strong> {invoiceDate || "—"}
+          </p>
+        </div>
+
+        {/* Customer Information */}
+        <div className="summary-section">
+          <h4>Customer Details</h4>
+
+          <p>
+            <strong>Name:</strong> {customer.customerName || "—"}
+          </p>
+
+          <p>
+            <strong>Phone:</strong> {customer.phone || "—"}
+          </p>
+
+          <p>
+            <strong>GSTIN:</strong> {customer.gstin || "—"}
+          </p>
+
+          <p>
+            <strong>Location:</strong>{" "}
+            {[customer.city, customer.state, customer.pin]
+              .filter(Boolean)
+              .join(", ") || "—"}
+          </p>
+        </div>
+
+        {/* Item Statistics */}
+        <div className="summary-section">
+          <h4>Item Summary</h4>
+
+          <p>
+            <strong>Total Line Items:</strong>{" "}
+            {items.filter((item) => item.product.trim() !== "").length}
+          </p>
+
+          <p>
+            <strong>Total Quantity:</strong>{" "}
+            {items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)}
+          </p>
+
+          <p>
+            <strong>Total Free Quantity:</strong>{" "}
+            {items.reduce((sum, item) => sum + (Number(item.free) || 0), 0)}
+          </p>
+        </div>
+
+        {/* Financial Summary */}
+        <div className="summary-section">
+          <h4>Financial Summary</h4>
+
+          <p>
+            <strong>Subtotal:</strong> ₹
+            {items
+              .reduce((sum, item) => sum + calculateRow(item).amount, 0)
+              .toFixed(2)}
+          </p>
+
+          <p>
+            <strong>Total Discount:</strong> ₹
+            {items
+              .reduce((sum, item) => {
+                const row = calculateRow(item);
+
+                const discountAmount =
+                  ((row.amount + row.cgst + row.sgst) * item.discount) / 100;
+
+                return sum + discountAmount;
+              }, 0)
+              .toFixed(2)}
+          </p>
+
+          <p>
+            <strong>GST Payable:</strong> ₹
+            {items
+              .reduce(
+                (sum, item) =>
+                  sum + calculateRow(item).sgst + calculateRow(item).cgst,
+                0,
+              )
+              .toFixed(2)}
+          </p>
+
+          <hr />
+
+          <p>
+            <strong>Net Total:</strong> ₹{grandTotal.toFixed(2)}
+          </p>
+
+          <h2>₹{grandTotal.toFixed(2)}</h2>
+        </div>
+
+        {/* GST Breakdown */}
+        <div className="summary-section">
+          <h4>GST Breakdown</h4>
+
+          {[5, 12, 18, 28].map((gst) => {
+            const summary = gstSummary[gst as 5 | 12 | 18 | 28];
+
+            const hasData =
+              summary.amount > 0 || summary.sgst > 0 || summary.cgst > 0;
+
+            if (!hasData) return null;
+
+            return (
+              <div key={gst} className="gst-summary-row">
+                <strong>GST {gst}%</strong>
+
+                <div>Taxable: ₹{summary.amount.toFixed(2)}</div>
+
+                <div>SGST: ₹{summary.sgst.toFixed(2)}</div>
+
+                <div>CGST: ₹{summary.cgst.toFixed(2)}</div>
+
+                <div>
+                  Total GST: ₹{(summary.sgst + summary.cgst).toFixed(2)}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Final Amount */}
+        <div className="summary-total">
+          <span>Amount Payable</span>
+
+          <strong>₹{grandTotal.toFixed(2)}</strong>
+        </div>
       </div>
     </div>
   );
