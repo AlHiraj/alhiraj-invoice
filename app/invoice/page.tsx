@@ -26,6 +26,24 @@ const tdClass =
 const inputClass =
   "w-full border-none bg-transparent px-[3px] py-[2px] text-[12px] outline-none";
 
+// Keep this component outside Home so inputs don't remount on every keystroke.
+const CellInput = ({
+  value,
+  onChange,
+  type = "text",
+}: {
+  value: string | number;
+  onChange: (value: string) => void;
+  type?: string;
+}) => (
+  <input
+    className={inputClass}
+    type={type}
+    value={value}
+    onChange={(e) => onChange(e.target.value)}
+  />
+);
+
 export default function Home() {
   const [invoiceNo, setInvoiceNo] = useState("");
 
@@ -124,14 +142,13 @@ const updateItem = (
   field: keyof InvoiceItem,
   value: string | number
 ) => {
-  const updated = [...items];
-
-  updated[index] = {
-    ...updated[index],
-    [field]: value,
-  };
-
-  setItems(updated);
+  setItems((prev) =>
+    prev.map((item, itemIndex) =>
+      itemIndex === index
+        ? { ...item, [field]: value }
+        : item
+    )
+  );
 };
 
 const addRow = () => {
@@ -219,23 +236,6 @@ items.forEach((item) => {
       row.cgst;
   }
 });
-
-const CellInput = ({
-  value,
-  onChange,
-  type = "text",
-}: {
-  value: string | number;
-  onChange: (value: string) => void;
-  type?: string;
-}) => (
-  <input
-    className={inputClass}
-    type={type}
-    value={value}
-    onChange={(e) => onChange(e.target.value)}
-  />
-);
 
   return (
     <div
