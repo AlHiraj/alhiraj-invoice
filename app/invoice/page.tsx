@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { openInvoicePrintDocument } from "./printInvoice";
 
 type InvoiceItem = {
   product: string;
@@ -204,6 +205,51 @@ export default function Home() {
     }
   });
 
+  const downloadInvoice = () => {
+    const printableItems = items.map((item) => {
+      const row = calculateRow(item);
+      return {
+        ...item,
+        amount: row.amount,
+        sgstAmount: row.sgst,
+        cgstAmount: row.cgst,
+        total: row.total,
+      };
+    });
+
+    const subtotal = items.reduce(
+      (sum, item) => sum + calculateRow(item).amount,
+      0,
+    );
+
+    const totalDiscount = items.reduce((sum, item) => {
+      const row = calculateRow(item);
+      return sum + ((row.amount + row.cgst + row.sgst) * item.discount) / 100;
+    }, 0);
+
+    const gstPayable = items.reduce(
+      (sum, item) => sum + calculateRow(item).sgst + calculateRow(item).cgst,
+      0,
+    );
+
+    openInvoicePrintDocument({
+      invoiceNo,
+      invoiceDate,
+      customer,
+      items: printableItems,
+      ptrPtsVersion,
+      includeSummary,
+      includeWatermark,
+      subtotal,
+      totalDiscount,
+      gstPayable,
+      grandTotal,
+      totalQuantity: items.reduce((sum, item) => sum + Number(item.quantity || 0), 0),
+      totalFreeQuantity: items.reduce((sum, item) => sum + (Number(item.free) || 0), 0),
+      gstSummary,
+    });
+  };
+
   return (
     <div
       className={`flex min-h-screen w-full ${
@@ -351,8 +397,8 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1000px] table-fixed border-collapse print:min-w-full">
+        <div className="invoice-table-wrap overflow-x-auto">
+          <table className="invoice-items-table w-full min-w-[1000px] table-fixed border-collapse print:min-w-full">
             <thead>
               <tr>
                 <th
@@ -585,7 +631,7 @@ export default function Home() {
 
             {/* Download Invoice */}
             <button
-              onClick={() => window.print()}
+              onClick={downloadInvoice}
               className="rounded bg-green-600 px-3 py-2 text-[12px] font-medium text-white transition hover:bg-green-700">
               Download Invoice
             </button>
