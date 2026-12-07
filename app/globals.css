@@ -64,7 +64,7 @@ body {
   width: 220px;
   min-width: 220px;
   background: #fafafa;
-  border-left: 1px solid #ddd;
+  border-left: 1px dotted #aaa;
   padding: 8px;
   font-size: 12px;
 }
@@ -113,7 +113,7 @@ body {
     width: 17% !important;
     min-width: 17% !important;
     flex: 0 0 17% !important;
-    border-left: 1px solid #000 !important;
+    border-left: 1px dotted #000000e0 !important;
     padding: 4px !important;
     font-size: 10px !important;
     line-height: 1.25 !important;
@@ -141,5 +141,90 @@ body {
   .transaction-summary h2 {
     font-size: 13px !important;
     margin-top: 4px !important;
+  }
+}
+
+
+/* Product names: keep editing and printed text independently readable. */
+.product-column {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  vertical-align: middle;
+}
+
+.product-entry {
+  display: block;
+  min-height: 2.8em;
+  height: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.product-print {
+  display: none;
+}
+
+.invoice-items-table {
+  table-layout: fixed;
+}
+
+@media print {
+  .invoice-table-wrap {
+    overflow: visible !important;
+    width: 100% !important;
+  }
+
+  .invoice-items-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+    font-size: 8px !important;
+  }
+
+  .invoice-items-table th,
+  .invoice-items-table td {
+    padding: 2px 2px !important;
+    vertical-align: middle !important;
+    overflow: visible !important;
+  }
+
+  .invoice-items-table th.product-column,
+  .invoice-items-table td.product-column {
+    width: 23% !important;
+    min-width: 23% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+  }
+
+  .product-entry {
+    display: none !important;
+  }
+
+  .product-print {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    text-align: center !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+  }
+
+  .invoice-items-table tbody tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .invoice-items-table thead {
+    display: table-header-group;
+  }
+
+  .invoice-items-table tfoot {
+    display: table-row-group;
   }
 }

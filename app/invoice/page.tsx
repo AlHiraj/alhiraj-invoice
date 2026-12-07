@@ -255,14 +255,14 @@ export default function Home() {
             </p>
 
             <p className="mb-0.5 leading-[1.35]">
-              Address: 16, Next to Masjid Al-Jabbar, Medarahalli, Bangalore -
-              560090, Karnataka
+              ADDRESS: 16, NEXT TO MASJID AL-JABBAR, MEDARAHALLI, BANGALORE,
+              KARNATAKA - 560090
             </p>
 
-            <p className="mb-0.5 leading-[1.35]">Phone: +91 81190 29977</p>
+            <p className="mb-0.5 leading-[1.35]">PHONE: +91 81190 29977</p>
 
             <p className="mb-0.5 leading-[1.35]">
-              DL No: KA-B20-253091, KA-B21-253092
+              DL NO: KA-B20-253091, KA-B21-253092
             </p>
 
             <p className="mb-0.5 leading-[1.35]">GSTIN: 29GBHPS2824E1ZE</p>
@@ -270,7 +270,7 @@ export default function Home() {
             <p className="mb-0.5 leading-[1.35]">MSME: KA-03-0157339</p>
 
             <p className="leading-[1.35]">
-              MAIL: alhirajdistributors@gmail.com
+              MAIL: alhirajpharmaceuticals@gmail.com
             </p>
           </div>
 
@@ -287,7 +287,7 @@ export default function Home() {
             </div>
 
             <div className="mb-0.5 flex items-center leading-[1.35]">
-              <span className="mr-1 shrink-0">Address:</span>
+              <span className="mr-1 shrink-0">ADDRESS:</span>
               <input
                 className="flex-1 border-none bg-transparent p-0 text-[12px] outline-none"
                 value={customer.address}
@@ -296,7 +296,7 @@ export default function Home() {
             </div>
 
             <div className="mb-0.5 flex items-center leading-[1.35]">
-              <span className="mr-1 shrink-0">City:</span>
+              <span className="mr-1 shrink-0">CITY:</span>
               <input
                 className="flex-1 border-none bg-transparent p-0 text-[12px] outline-none"
                 value={customer.city}
@@ -305,7 +305,7 @@ export default function Home() {
             </div>
 
             <div className="mb-0.5 flex items-center leading-[1.35]">
-              <span className="mr-1 shrink-0">State:</span>
+              <span className="mr-1 shrink-0">STATE:</span>
               <input
                 className="flex-1 border-none bg-transparent p-0 text-[12px] outline-none"
                 value={customer.state}
@@ -323,7 +323,7 @@ export default function Home() {
             </div>
 
             <div className="mb-0.5 flex items-center leading-[1.35]">
-              <span className="mr-1 shrink-0">Phone:</span>
+              <span className="mr-1 shrink-0">PHONE:</span>
               <input
                 className="flex-1 border-none bg-transparent p-0 text-[12px] outline-none"
                 value={customer.phone}
@@ -361,7 +361,7 @@ export default function Home() {
                 </th>
 
                 <th
-                  className={`${thClass} print:border-black print:px-[3px] print:py-[2px] print:text-[11px]`}>
+                  className={`${thClass} product-column print:border-black print:px-[3px] print:py-[2px] print:text-[9px]`}>
                   Product
                 </th>
 
@@ -449,11 +449,18 @@ export default function Home() {
                   <tr key={index}>
                     <td className={printTd}>{index + 1}</td>
 
-                    <td className={printTd}>
-                      <CellInput
+                    <td className={`${printTd} product-column`}>
+                      <textarea
+                        rows={Math.max(2, Math.ceil(item.product.length / 24))}
                         value={item.product}
-                        onChange={(v) => updateItem(index, "product", v)}
+                        onChange={(e) =>
+                          updateItem(index, "product", e.target.value)
+                        }
+                        className="product-entry w-full min-w-0 resize-none overflow-hidden whitespace-pre-wrap break-words border-none bg-transparent px-[3px] py-[2px] text-center text-[12px] leading-tight outline-none"
                       />
+                      <div className="product-print">
+                        {item.product}
+                      </div>
                     </td>
 
                     <td className={printTd}>
@@ -781,33 +788,43 @@ export default function Home() {
       </div>
 
       <div
-        className={`transaction-summary ${
+        className={`transaction-summary border-l border-dotted border-gray-400 uppercase ${
           includeSummary ? "show-summary" : "hide-summary"
         }`}>
         {/* Header */}
-        <h3>Transaction Summary</h3>
+        <h3 className="mb-3 tracking-wide">TRANSACTION SUMMARY</h3>
 
         {/* Invoice Information */}
-        <div className="summary-section">
+        <div className="summary-section space-y-1.5 mb-3 leading-relaxed">
           <p>
-            <strong>Invoice No:</strong> {invoiceNo || "—"}
+            <strong>AL HIRAJ PHARMA</strong>
+          </p>
+          <hr />
+
+          <p>
+            <strong>INVOICE NO:</strong> {invoiceNo || "—"}
           </p>
 
           <p>
-            <strong>Date:</strong> {invoiceDate || "—"}
+            <strong>DATE:</strong>{" "}
+            {invoiceDate
+              ? new Date(invoiceDate + "T00:00:00").toLocaleDateString("en-GB")
+              : "—"}
           </p>
         </div>
 
         {/* Customer Information */}
-        <div className="summary-section">
-          <h4>Customer Details</h4>
-
+        <div className="summary-section space-y-1.5 mb-3 leading-relaxed">
           <p>
-            <strong>Name:</strong> {customer.customerName || "—"}
+            <strong>CUSTOMER DETAILS</strong>
           </p>
 
           <p>
-            <strong>Phone:</strong> {customer.phone || "—"}
+            <strong>NAME:</strong> {customer.customerName || "—"}
+          </p>
+
+          <p>
+            <strong>PHONE:</strong> {customer.phone || "—"}
           </p>
 
           <p>
@@ -815,60 +832,56 @@ export default function Home() {
           </p>
 
           <p>
-            <strong>Location:</strong>{" "}
+            <strong>LOCATION:</strong>{" "}
             {[customer.city, customer.state, customer.pin]
               .filter(Boolean)
               .join(", ") || "—"}
           </p>
         </div>
 
-        {/* Item Statistics */}
-        <div className="summary-section">
-          <h4>Item Summary</h4>
+        <hr className="my-3" />
 
+        {/* Item Statistics */}
+        <div className="summary-section space-y-1.5 mb-3 leading-relaxed">
           <p>
-            <strong>Total Line Items:</strong>{" "}
+            <strong>TOTAL LINE ITEMS:</strong>{" "}
             {items.filter((item) => item.product.trim() !== "").length}
           </p>
 
           <p>
-            <strong>Total Quantity:</strong>{" "}
+            <strong>TOTAL QUANTITY:</strong>{" "}
             {items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)}
           </p>
 
           <p>
-            <strong>Total Free Quantity:</strong>{" "}
+            <strong>TOTAL FREE QUANTITY:</strong>{" "}
             {items.reduce((sum, item) => sum + (Number(item.free) || 0), 0)}
           </p>
         </div>
 
         {/* Financial Summary */}
-        <div className="summary-section">
-          <h4>Financial Summary</h4>
-
+        <div className="summary-section space-y-1.5 mb-3 leading-relaxed">
           <p>
-            <strong>Subtotal:</strong> ₹
+            <strong>SUBTOTAL:</strong> ₹
             {items
               .reduce((sum, item) => sum + calculateRow(item).amount, 0)
               .toFixed(2)}
           </p>
 
           <p>
-            <strong>Total Discount:</strong> ₹
+            <strong>TOTAL DISCOUNT:</strong> ₹
             {items
               .reduce((sum, item) => {
                 const row = calculateRow(item);
-
                 const discountAmount =
                   ((row.amount + row.cgst + row.sgst) * item.discount) / 100;
-
                 return sum + discountAmount;
               }, 0)
               .toFixed(2)}
           </p>
 
           <p>
-            <strong>GST Payable:</strong> ₹
+            <strong>GST PAYABLE:</strong> ₹
             {items
               .reduce(
                 (sum, item) =>
@@ -878,49 +891,73 @@ export default function Home() {
               .toFixed(2)}
           </p>
 
-          <hr />
+          <hr className="my-2" />
 
-          <p>
-            <strong>Net Total:</strong> ₹{grandTotal.toFixed(2)}
-          </p>
-
-          <h2>₹{grandTotal.toFixed(2)}</h2>
+          <h2 className="pt-1">
+            <strong>NET TOTAL:</strong> ₹{grandTotal.toFixed(2)}
+          </h2>
         </div>
 
         {/* GST Breakdown */}
-        <div className="summary-section">
-          <h4>GST Breakdown</h4>
+        <div className="summary-section mt-3 border-t border-dotted border-gray-500 pt-3">
+          <h4 className="mb-2 font-bold tracking-wide">GST BREAKDOWN</h4>
 
-          {[5, 12, 18, 28].map((gst) => {
-            const summary = gstSummary[gst as 5 | 12 | 18 | 28];
+          {(() => {
+            const totalSGST = items.reduce(
+              (sum, item) => sum + calculateRow(item).sgst,
+              0,
+            );
 
-            const hasData =
-              summary.amount > 0 || summary.sgst > 0 || summary.cgst > 0;
+            const totalCGST = items.reduce(
+              (sum, item) => sum + calculateRow(item).cgst,
+              0,
+            );
 
-            if (!hasData) return null;
+            const totalGST = totalSGST + totalCGST;
 
             return (
-              <div key={gst} className="gst-summary-row">
-                <strong>GST {gst}%</strong>
+              <table className="w-full border-collapse text-[11px]">
+                <tbody>
+                  <tr>
+                    <td className="py-1">TOTAL SGST</td>
+                    <td className="py-1 text-right">₹{totalSGST.toFixed(2)}</td>
+                  </tr>
 
-                <div>Taxable: ₹{summary.amount.toFixed(2)}</div>
+                  <tr>
+                    <td className="py-1">TOTAL CGST</td>
+                    <td className="py-1 text-right">₹{totalCGST.toFixed(2)}</td>
+                  </tr>
 
-                <div>SGST: ₹{summary.sgst.toFixed(2)}</div>
-
-                <div>CGST: ₹{summary.cgst.toFixed(2)}</div>
-
-                <div>
-                  Total GST: ₹{(summary.sgst + summary.cgst).toFixed(2)}
-                </div>
-              </div>
+                  <tr className="border-t border-gray-300 font-bold">
+                    <td className="py-1.5">TOTAL GST</td>
+                    <td className="py-1.5 text-right">
+                      ₹{totalGST.toFixed(2)}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             );
-          })}
+          })()}
+        </div>
+
+        {/* Amount Payable */}
+        <div className="summary-total mt-3 border-t border-gray-400 pt-3">
+          <span>AMOUNT PAYABLE: </span>
+          <strong>₹{grandTotal.toFixed(2)}</strong>
+        </div>
+
+        {/* QR Code */}
+        <div className="mt-4 flex justify-center border-t border-dotted border-gray-400 pt-4">
+          <img
+            src="/upi-id.jpg"
+            alt="UPI Payment QR Code"
+            className="h-[110px] w-[110px] object-contain"
+          />
         </div>
 
         {/* Final Amount */}
-        <div className="summary-total">
-          <span>Amount Payable</span>
-
+        <div className="summary-total mt-3 flex items-center justify-center gap-1">
+          <span>TOTAL PAYABLE AMOUNT:</span>
           <strong>₹{grandTotal.toFixed(2)}</strong>
         </div>
       </div>
