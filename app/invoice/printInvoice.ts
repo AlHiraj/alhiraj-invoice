@@ -98,9 +98,16 @@ export function openInvoicePrintDocument(data: PrintableInvoice) {
 
   const gstRows = ([5, 12, 18, 28] as const)
     .map((rate) => {
-      const summary = data.gstSummary[rate];
+      const row = data.gstSummary[rate];
 
-      return `<tr><td>GST ${rate}%</td><td class="right">${money(summary?.amount ?? 0)}</td>...`;
+      return `
+        <tr>
+          <td>GST ${rate}%</td>
+          <td class="right">${money(row.amount)}</td>
+          <td class="right">${money(row.sgst)}</td>
+          <td class="right">${money(row.cgst)}</td>
+          <td class="right">${money(row.sgst + row.cgst)}</td>
+        </tr>`;
     })
     .join("");
 
@@ -143,7 +150,7 @@ export function openInvoicePrintDocument(data: PrintableInvoice) {
     : "";
 
   const watermark = data.includeWatermark
-    ? `<div class="watermark">AL HIRAJ DISTRIBUTOR</div>`
+    ? `<img class="watermark" src="${esc(`${window.location.origin}/watermark.png`)}" alt="" aria-hidden="true">`
     : "";
 
   const html = `<!doctype html>
@@ -169,21 +176,27 @@ export function openInvoicePrintDocument(data: PrintableInvoice) {
     .qr-wrap img { width: 25mm; height: 25mm; object-fit: contain; }
     .qr-wrap small { margin-top: 1mm; }
     .brand { text-align: center; color: #38934a; font-size: 13pt; font-weight: bold; line-height: 1.1; }
-    .credit { text-align: center; font-size: 10pt; font-weight: bold; margin-bottom: 3mm; }
     .meta { display: flex; justify-content: space-between; gap: 4mm; margin: 2mm 0; }
     .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-bottom: 3mm; }
     .party { border: .25mm solid #aaa; padding: 2mm; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
     .party h3 { font-size: 9pt; margin: 0 0 1.5mm; }
     .party p { margin: 0 0 .7mm; }
     table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    th, td { border: .25mm solid #333; padding: 1.1mm .7mm; vertical-align: middle; overflow-wrap: anywhere; }
+    th, td { border: .25mm solid #333; padding: 1.1mm .7mm; vertical-align: middle; overflow-wrap: anywhere; min-width: 0; }
+    .main > table { width: 100%; }
+    .main > table th, .main > table td { min-width: 0; }
+    .main > table td.product { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
     th { background: #f0f0f0; text-align: center; font-size: 7pt; }
     td { font-size: 7pt; }
     .center { text-align: center; }
     .right { text-align: right; }
     .product { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
-    .bottom { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3mm; margin-top: 3mm; }
-    .box { border: .25mm solid #333; padding: 2mm; }
+    .bottom { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3mm; margin-top: 3mm; align-items: stretch; }
+    .box { border: .25mm solid #333; padding: 2mm; min-width: 0; }
+    .gst-table { width: 100%; table-layout: fixed; }
+    .gst-table th, .gst-table td { padding: 1mm .6mm; font-size: 6.5pt; white-space: nowrap; }
+    .gst-table th:first-child, .gst-table td:first-child { width: 23%; }
+    .gst-table th:not(:first-child), .gst-table td:not(:first-child) { width: 19.25%; }
     .box h3 { margin: 0 0 1.5mm; font-size: 8pt; }
     .box p { margin: 0 0 1mm; font-size: 7pt; }
     .totals .pair { margin-bottom: 1.5mm; }
@@ -192,14 +205,33 @@ export function openInvoicePrintDocument(data: PrintableInvoice) {
     .footer .box { min-height: 19mm; }
     .footer img { max-width: 100%; }
     .signature { display: flex; align-items: flex-end; justify-content: center; text-align: center; font-weight: bold; }
-    .watermark { position: fixed; z-index: -1; top: 42%; left: 28%; transform: rotate(-28deg); font-size: 35pt; color: rgba(40,150,100,.055); font-weight: bold; white-space: nowrap; }
+    /* Image watermark: visible when enabled, behind invoice content. */
+    .watermark {
+      position: fixed;
+      z-index: 0;
+      top: 50%;
+      left: 50%;
+      width: 105mm;
+      height: 105mm;
+      object-fit: contain;
+      opacity: 0.10;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .main,
+    .summary {
+      position: relative;
+      z-index: 1;
+    }
     tr { break-inside: avoid; page-break-inside: avoid; }
     thead { display: table-header-group; }
     .small { font-size: 6.5pt; }
     @media screen { body { padding: 8px; } .page { max-width: 283mm; margin: auto; } }
   </style></head><body>
   <div class="page">${watermark}<main class="main">
-    <div class="brand">GST INVOICE</div><div class="credit">CREDIT</div>
+    <div class="brand">GST INVOICE CREDIT</div>
     <div class="meta"><span><b>Invoice No:</b> ${esc(data.invoiceNo || "—")}</span><span><b>Invoice Date:</b> ${dateDisplay(data.invoiceDate)}</span></div>
     <div class="parties">
       <section class="party"><h3>BILLED BY</h3><p><b>AL HIRAJ DISTRIBUTOR</b></p><p>ADDRESS: 16, NEXT TO MASJID AL-JABBAR, MEDARAHALLI, BANGALORE, KARNATAKA - 560090</p><p>PHONE: +91 81190 29977</p><p>DL NO: KA-B20-253091, KA-B21-253092</p><p>GSTIN: 29GBHPS2824E1ZE</p><p>MSME: KA-03-0157339</p><p>MAIL: alhirajpharmaceuticals@gmail.com</p></section>
@@ -211,7 +243,7 @@ export function openInvoicePrintDocument(data: PrintableInvoice) {
     <tbody>${itemRows || `<tr><td colspan="${data.ptrPtsVersion ? 16 : 15}" class="center">No products added</td></tr>`}</tbody>
     <tfoot><tr><td colspan="${data.ptrPtsVersion ? 15 : 14}" class="right"><b>GRAND TOTAL</b></td><td class="right"><b>${money(data.grandTotal)}</b></td></tr></tfoot></table>
     <div class="bottom">
-      <section class="box"><h3>GST SUMMARY</h3><table><thead><tr><th>CLASS</th><th>SUB TOTAL</th><th>SGST</th><th>CGST</th><th>TOTAL</th></tr></thead><tbody>${gstRows}</tbody></table></section>
+      <section class="box"><h3>GST SUMMARY</h3><table class="gst-table"><thead><tr><th>CLASS</th><th>SUB TOTAL</th><th>SGST</th><th>CGST</th><th>TOTAL</th></tr></thead><tbody>${gstRows}</tbody></table></section>
       <section class="box totals"><div class="pair"><span>SUB TOTAL</span><b>${money(data.subtotal)}</b></div><div class="pair"><span>GST PAYABLE</span><b>${money(data.gstPayable)}</b></div><div class="pair"><span>NET TOTAL</span><b>${money(data.grandTotal)}</b></div><div class="pair grand"><span>GRAND TOTAL</span><b>${money(data.grandTotal)}</b></div></section>
     </div>
     <div class="footer">
